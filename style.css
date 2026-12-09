@@ -93,7 +93,7 @@ article:first-child{margin-top:9px}
 .cameraHead{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:8px 12px;background:#152c49;color:#fff}
 .cameraHead button{flex:none}
 .cameraView{position:relative;background:#0e1a2c}
-#scanVideo{display:block;width:100%;height:clamp(115px,37vh,310px);height:clamp(115px,37dvh,310px);object-fit:contain}
+#scanVideo{display:block;width:100%;height:clamp(115px,37vh,310px);height:clamp(115px,37dvh,310px);object-fit:cover;object-position:center}
 .cameraTarget{position:absolute;pointer-events:none;inset:22% 13%;border:2px solid #e5efff;border-radius:7px}
 .cameraDock{padding:8px 10px 10px;min-height:4.5rem}
 .cameraDock p{margin:0 0 5px;font-size:.91rem;font-weight:700;color:var(--muted)}

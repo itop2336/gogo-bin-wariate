@@ -1,4 +1,4 @@
-const cacheName='dy-desk-v21';
+const cacheName='dy-desk-v22';
 const files=['./','./style.css','./app.mjs','./parser.mjs','./narrow.mjs','./excel.mjs','./ydh.mjs','./scanner.mjs','./scan-tone.mjs','./copy.mjs','./driver.mjs','./route-cache.mjs','./continuous.mjs','./vendor/zxing-browser.min.js','./vendor/xlsx.mjs','./manifest.webmanifest','./gogo-text-192.png','./gogo-text-512.png','./vendor/pdf.min.mjs','./vendor/pdf.worker.min.mjs','./vendor/pdf-lib.min.js'];
 const assets=new Set(files.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>{
