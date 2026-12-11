@@ -56,6 +56,10 @@ function getUI(){
  return ui;
 }
 const titleFor=r=>r.num?'荷物番号 '+r.num:'荷物番号 未確認';
+const appendCompany=(parent,r)=>{
+ const company=String(r.company??'').trim();
+ if(company)parent.append(make('p',company,'routeMapCompany'));
+};
 const driverFor=r=>[driverLabel(r),r.trip?String(r.trip)+'便':''].filter(Boolean).join(' ／ ');
 const markerNumber=r=>String(r.num??'').trim().slice(0,10)||'?';
 export async function showRouteMap(rows,label){
@@ -102,7 +106,9 @@ export async function showRouteMap(rows,label){
     const marker=L.marker([lat,lng],{icon:L.divIcon({className:'routePinAnchor',html:icon,iconSize:[0,0]}),title:group.map(p=>titleFor(p.r)).join('、'),riseOnHover:true});
     const popup=make('div',undefined,'routeMapPopup');
     for(const p of group){
-     const section=make('section');section.append(make('strong',titleFor(p.r)),make('small',driverFor(p.r)),make('p',p.r.address||'住所なし'),make('small',p.reason,p.kind));
+     const section=make('section');section.append(make('strong',titleFor(p.r)),make('small',driverFor(p.r)));
+     appendCompany(section,p.r);
+     section.append(make('p',p.r.address||'住所なし'),make('small',p.reason,p.kind));
      popup.append(section);
      p.marker=marker;
     }
@@ -117,13 +123,15 @@ export async function showRouteMap(rows,label){
    const item=make('li');
    const top=p.marker?make('button',titleFor(p.r)):make('strong',titleFor(p.r));
    if(p.marker){top.type='button';top.onclick=()=>{map.panTo(p.marker.getLatLng(),{animate:false});p.marker.openPopup();canvas.scrollIntoView({block:'nearest'})}}
-   item.append(top,make('small',driverFor(p.r)),make('div',p.r.address||'住所なし'),make('small',p.reason,p.kind));
+   item.append(top,make('small',driverFor(p.r)));
+   appendCompany(item,p.r);
+   item.append(make('div',p.r.address||'住所なし'),make('small',p.reason,p.kind));
    details.append(item);
   }
  }catch{
   if(ticket!==serial||!dialog.open)return;
   canvas.hidden=true;status.textContent='地図または住所データを読み込めません。閉じてからもう一度お試しください。';
-  for(const r of rows){const li=make('li');li.append(make('strong',titleFor(r)),make('div',r.address||'住所なし'));details.append(li)}
+  for(const r of rows){const li=make('li');li.append(make('strong',titleFor(r)));appendCompany(li,r);li.append(make('div',r.address||'住所なし'));details.append(li)}
  }
 }
 
