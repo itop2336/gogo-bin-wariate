@@ -24,7 +24,17 @@ function render(){
  const modes=$('driverList');modes.replaceChildren();
  if(rows.length)for(const d of ['',...drivers]){
   const button=choice((d&&driverLabels.get(d))||d||'全車両',()=>{driver=d;clearFilters()});
-  button.setAttribute('aria-pressed',String(driver===d));modes.append(button);
+  button.setAttribute('aria-pressed',String(driver===d));
+  const group=document.createElement('span');group.className='routeDriverGroup';
+  const mapButton=choice('地図で見る',async()=>{
+   const stops=rows.filter(r=>!d||r.driver===d);
+   const label=(d&&driverLabels.get(d))||d||'全車両';
+   try{const {showRouteMap}=await import('./route-map.mjs');await showRouteMap(stops,label)}
+   catch{window.alert('地図を開けませんでした。通信を確認して再試行してください。')}
+  });
+  mapButton.className='routeMapButton';
+  mapButton.setAttribute('aria-label',((d&&driverLabels.get(d))||d||'全車両')+'の配達先を地図で見る');
+  group.append(button,mapButton);modes.append(group);
  }
  const trail=$('trail');trail.replaceChildren();
  if(path.length){
