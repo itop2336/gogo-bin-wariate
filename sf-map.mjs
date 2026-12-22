@@ -40,25 +40,33 @@ export async function initMap(canvas,geo,base,select){
  path([base,...order.filter(s=>s.pt).map(s=>s.pt)]);c.strokeStyle=colors[i+1];c.globalAlpha=.72;c.setLineDash([5,4]);c.lineWidth=2.4;c.stroke();c.setLineDash([]);c.globalAlpha=1
  })
  const [bx,by]=xy(base);text('奥戸',bx,by,'#0053bc',14)
- markers=[]
+ // Anchor each pin at its coordinates. Leaflet paints southern markers last.
+ const groups=new Map()
  for(const s of stops){
- let [a,b]=xy(s.pt),x=a,y=b
- for(let k=1;k<120&&markers.some(m=>Math.hypot(m.x-x,m.y-y)<33);k++){
- const r=6+7*Math.ceil(k/10),angle=k*Math.PI/5+.27*Math.floor(k/10);x=a+r*Math.cos(angle);y=b+r*Math.sin(angle)
- if(a>0&&a<w&&b>0&&b<h){x=Math.min(w-17,Math.max(17,x));y=Math.min(h-17,Math.max(17,y))}
+ const key=s.pt.join(',')
+ if(!groups.has(key))groups.set(key,[])
+ groups.get(key).push(s)
  }
- markers.push({s,x,y})
- if(a!==x||b!==y){
- c.strokeStyle='white';c.lineWidth=4;c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()
- c.strokeStyle=colors[s.driver];c.lineWidth=1.5;c.stroke()
- c.fillStyle=colors[s.driver];c.beginPath();c.arc(a,b,3,0,7);c.fill()
+ c.save()
+ c.font='bold 13px system-ui';c.textAlign='center';c.textBaseline='middle'
+ markers=Array.from(groups.values(),items=>{
+ const [x,y]=xy(items[0].pt)
+ const label=items.slice(0,3).map(s=>String(s.i).padStart(2,'0')).join('・')+(items.length>3?' ＋'+(items.length-3):'')
+ return {items,x,y,label,half:Math.ceil(c.measureText(label).width/2)+10}
+ }).sort((a,b)=>a.y-b.y)
+ for(const {items,x,y,label,half} of markers){
+ const shades=[...new Set(items.map(s=>colors[s.driver]))]
+ const fill=c.createLinearGradient(x-half,y,x+half,y)
+ shades.forEach((color,i)=>{fill.addColorStop(i/shades.length,color);fill.addColorStop((i+1)/shades.length,color)})
+ c.beginPath();c.moveTo(x-4,y-2);c.lineTo(x,y+2);c.lineTo(x+4,y-2);c.closePath()
+ c.fillStyle='white';c.fill()
+ c.beginPath();c.roundRect(x-half+1,y-29,2*half-2,28,14)
+ c.save();c.shadowColor='#102d5680';c.shadowOffsetY=6;c.shadowBlur=21
+ c.fillStyle=fill;c.fill();c.restore()
+ c.strokeStyle='white';c.lineWidth=2;c.stroke()
+ c.fillStyle='white';c.fillText(label,x,y-15)
  }
- }
- for(const {s,x,y} of markers){
- c.beginPath();c.arc(x,y,14,0,7);c.fillStyle=colors[s.driver];c.fill();c.strokeStyle='white';c.lineWidth=2;c.stroke()
- c.fillStyle='#fff';c.font='bold 14px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(s.i,x,y)
- }
-
+ c.restore()
  }
  function visible(){
  const box=host.getBoundingClientRect()
@@ -76,8 +84,13 @@ export async function initMap(canvas,geo,base,select){
  tiles.on('load',refresh)
  view.on('move',()=>draw())
  view.on('click',e=>{
- const {x,y}=e.containerPoint,dist=m=>Math.hypot(m.x-x,m.y-y)
- select(markers.filter(m=>dist(m)<21).sort((a,b)=>dist(a)-dist(b))[0]?.s,[e.latlng.lng,e.latlng.lat])
+ const {x,y}=e.containerPoint
+ const dist=m=>Math.hypot(Math.max(0,Math.abs(x-m.x)-m.half+15),y-m.y+15)
+ const front=[...markers].reverse()
+ const hits=front.filter(m=>dist(m)<=15)
+ if(!hits.length)hits.push(...front.filter(m=>dist(m)<21).sort((a,b)=>dist(a)-dist(b)).slice(0,1))
+ const items=hits.flatMap(m=>m.items)
+ select(items[0],[e.latlng.lng,e.latlng.lat],items)
  })
  new ResizeObserver(()=>{
  if(!canvas.clientWidth)return

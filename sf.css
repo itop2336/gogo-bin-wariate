@@ -68,3 +68,9 @@ button,.exportActions a,#imageResult a,select{border-radius:12px;border-color:va
 #sfMap{position:relative;pointer-events:none;z-index:1}
 #zoom{z-index:2}
 #sfCredit{position:absolute;bottom:0;right:0;z-index:2;padding:2px 7px;background:#ffffffe8;color:#17456d;font-size:12px}
+.pinPicker{width:min(92vw,420px);max-height:75dvh;border:none;border-radius:18px;color:var(--ink);padding:16px}
+.pinPicker::backdrop{background:#1118}
+.pinPicker h3{margin:4px 0 14px}
+.pinPicker button{width:100%;gap:10px;margin:4px 0;justify-content:flex-start;text-align:left;overflow-wrap:anywhere}
+.pinPicker button:last-child{justify-content:center}
+.pinPicker .badge{flex:none}

@@ -42,8 +42,21 @@ async function boot(){
  try{const old=JSON.parse(localStorage.getItem(key));if(old){state=old;if(!old.version&&old.speed===20)old.speed=40;for(const k of ['speed','work'])$(k).value=opt[k]=old[k]||opt[k]}}catch{msg('sfWarn','前回の状態を復元できませんでした')}
  if(!state.version&&state.stops.length){try{await improve(state.stops)}catch{};save()}
  if(state.token)try{const doc=await getSFFile();if(doc?.token===state.token)original(doc.file)}catch{}
- map=await initMap($('sfMap'),geo,opt.base,(s,p)=>{
+ map=await initMap($('sfMap'),geo,opt.base,(s,p,hits)=>{
  if(moving){remember();moving.pt=p;moving.fixed=true;msg('picked','ピン'+moving.i+' の位置を変更');moving=null;render();return}
+ if(hits.length>1){
+ const dialog=el('dialog','','pinPicker')
+ const title=el('h3',brush?brush+'台目に割り当てる':'割り当てを解除')
+ dialog.append(title)
+ for(const stop of hits){
+ const button=btn('',()=>{dialog.close();assign(stop,brush)})
+ button.append(el('b',String(stop.i).padStart(2,'0'),'badge d'+stop.driver),el('span',stop.addr||stop.items[0].name||stop.items[0].code))
+ dialog.append(button)
+ }
+ dialog.append(btn('キャンセル',()=>dialog.close()))
+ dialog.onclose=()=>dialog.remove()
+ $('sf').append(dialog);dialog.showModal();return
+ }
  if(s)assign(s,brush)
  })
  $('scope').selectedIndex=+state.only
