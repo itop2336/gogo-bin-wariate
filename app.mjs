@@ -1,3 +1,4 @@
+import {enablePaste} from "./paste.mjs"
 import {narrow} from './narrow.mjs';
 import {extract,key} from './parser.mjs';
 import {extractYdh,manifestRows,codeIndex} from './ydh.mjs';
@@ -265,3 +266,4 @@ if('serviceWorker' in navigator){
   check();
  }).catch(()=>{});
 }
+enablePaste($('ydh'),$('pick'),read)
