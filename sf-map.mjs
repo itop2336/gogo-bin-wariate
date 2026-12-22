@@ -1,34 +1,43 @@
+import {library} from './route-map.mjs'
 const colors=['#68778b','#ea1034','#17171f']
-export function initMap(canvas,geo,base,select){
- const ctx=canvas.getContext('2d'), pts=new Map()
- let w,h,cx,cy,z,markers=[],stops=[],routes=[],filter=0,drag
- const xy=([x,y])=>[(x-cx)*z+w/2,(cy-y)*1.23*z+h/2]
- const ll=(x,y)=>[cx+(x-w/2)/z,cy-(y-h/2)/(1.23*z)]
+export async function initMap(canvas,geo,base,select){
+ const L=await library(),host=document.getElementById('sfBase')
+ const ctx=canvas.getContext('2d')
+ let w,h,markers=[],stops=[],routes=[],filter=0,offline=false
+ const ll=([x,y])=>[y,x]
+ const view=L.map(host,{zoomControl:false,scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,minZoom:5,maxZoom:18,attributionControl:false})
+ const tiles=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{minZoom:5,maxZoom:18,noWrap:true,referrerPolicy:'no-referrer',crossOrigin:'anonymous'})
+ const credit=document.createElement('a')
+ credit.href='https://maps.gsi.go.jp/development/ichiran.html';credit.target='_blank';credit.rel='noopener noreferrer';credit.id='sfCredit'
+ canvas.after(credit)
+ const xy=p=>{const a=view.latLngToContainerPoint(ll(p));return [a.x,a.y]}
  function fit(){
- const all=[base,...stops.map(s=>s.pt)],x=all.map(p=>p[0]),y=all.map(p=>p[1])
- cx=(Math.max(...x)+Math.min(...x))/2;cy=(Math.max(...y)+Math.min(...y))/2
- z=Math.max(20,Math.min((w-104)/Math.max(.025,Math.max(...x)-Math.min(...x)),(h-95)/1.23/Math.max(.025,Math.max(...y)-Math.min(...y)),6500))
- cx+=18/z;draw()
+ if(!w)return
+ view.invalidateSize({pan:false})
+ view.fitBounds([ll(base),...stops.map(s=>ll(s.pt))],{paddingTopLeft:[32,38],paddingBottomRight:[77,46],maxZoom:stops.length?16:12,animate:false})
+ draw()
  }
- function draw(){
- if(!w||!z)return
- const c=ctx
+ function draw(c=ctx,local=offline){
+ if(!w||!view.getCenter)return
+ c.clearRect(0,0,w,h)
  const path=arr=>{c.beginPath();for(const p of arr)c.lineTo(...xy(p))}
  const text=(s,x,y,color,size=13)=>{c.font='bold '+size+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='white';c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y)}
+ if(local){
  c.fillStyle='#cbe7fa';c.fillRect(0,0,w,h)
  c.fillStyle='#f7f7f2';c.strokeStyle='#b5c1c5';c.lineWidth=1
  for(const a of geo.areas){path(a);c.fill();c.stroke()}
  c.strokeStyle='#d0d4d2';c.lineWidth=1.6
  for(const a of geo.tracks){path(a);c.stroke()}
  let used=[]
- for(const [name,...p] of [...geo.labels,...z>3200?geo.stations:[]]){
+ for(const [name,...p] of [...geo.labels,...view.getZoom()>12?geo.stations:[]]){
  let [x,y]=xy(p)
  if(x<10||x>w-10||y<10||y>h-10||used.some(([a,b])=>Math.abs(x-a)<59&&Math.abs(y-b)<23))continue
  used.push([x,y]);text(name,x,y,'#78858a',12)
  }
+ }
  routes.forEach(({order},i)=>{
  if(!order.length||filter&&filter!==i+1)return
- path([base,...order.map(s=>s.pt)]);c.strokeStyle=colors[i+1];c.globalAlpha=.72;c.setLineDash([5,4]);c.lineWidth=2.4;c.stroke();c.setLineDash([]);c.globalAlpha=1
+ path([base,...order.filter(s=>s.pt).map(s=>s.pt)]);c.strokeStyle=colors[i+1];c.globalAlpha=.72;c.setLineDash([5,4]);c.lineWidth=2.4;c.stroke();c.setLineDash([]);c.globalAlpha=1
  })
  const [bx,by]=xy(base);text('奥戸',bx,by,'#0053bc',14)
  markers=[]
@@ -49,32 +58,51 @@ export function initMap(canvas,geo,base,select){
  c.beginPath();c.arc(x,y,14,0,7);c.fillStyle=colors[s.driver];c.fill();c.strokeStyle='white';c.lineWidth=2;c.stroke()
  c.fillStyle='#fff';c.font='bold 14px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(s.i,x,y)
  }
- text('町丁目目安',w-47,h-14,'#52606b',11)
+
  }
- function zoom(f,x=w/2,y=h/2){
- const before=ll(x,y);z=Math.max(90,Math.min(85000,z*f));const after=ll(x,y)
- cx+=before[0]-after[0];cy+=before[1]-after[1];draw()
+ function visible(){
+ const box=host.getBoundingClientRect()
+ return [...host.querySelectorAll('img.leaflet-tile')].map(img=>{
+ const b=img.getBoundingClientRect()
+ return {img,x:b.left-box.left,y:b.top-box.top}
+ }).filter(({x,y})=>x<w&&y<h&&x+256>0&&y+256>0)
  }
- const pos=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
- const span=()=>{let [a,b]=pts.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,pos(e));drag=pts.size===1?pos(e):null}
- canvas.onpointermove=e=>{
- const old=pts.get(e.pointerId);if(!old)return
- const [x,y]=pos(e)
- if(pts.size===2){let d=span();pts.set(e.pointerId,[x,y]);if(d>1)zoom(span()/d,x,y);return}
- if(drag&&Math.hypot(x-drag[0],y-drag[1])<6)return
- drag=null;cx-=(x-old[0])/z;cy+=(y-old[1])/1.23/z;pts.set(e.pointerId,[x,y]);draw()
+ function refresh(){
+ const images=visible()
+ offline=!!images.length&&images.some(({img})=>img.complete&&!img.naturalWidth)
+ credit.textContent=offline?'概略図・国土数値情報':'国土地理院'
+ draw()
  }
- canvas.onpointercancel=e=>{pts.delete(e.pointerId);drag=null}
- canvas.onpointerup=e=>{
- pts.delete(e.pointerId);if(!drag)return
- const [x,y]=pos(e);drag=null
- const dist=m=>Math.hypot(m.x-x,m.y-y)
- select(markers.filter(m=>dist(m)<21).sort((a,b)=>dist(a)-dist(b))[0]?.s,ll(x,y))
- }
+ tiles.on('load',refresh)
+ view.on('move',()=>draw())
+ view.on('click',e=>{
+ const {x,y}=e.containerPoint,dist=m=>Math.hypot(m.x-x,m.y-y)
+ select(markers.filter(m=>dist(m)<21).sort((a,b)=>dist(a)-dist(b))[0]?.s,[e.latlng.lng,e.latlng.lat])
+ })
  new ResizeObserver(()=>{
  if(!canvas.clientWidth)return
- w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*3;canvas.height=h*3;ctx.scale(3,3);fit()
+ w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*3;canvas.height=h*3;ctx.scale(3,3)
+ fit()
+ if(!view.hasLayer(tiles)){credit.textContent='国土地理院';tiles.addTo(view)}
  }).observe(canvas)
- return {fit,zoom,update(a,r,f,reset){stops=a.filter(s=>s.pt&&(!f||s.driver===f));routes=r;filter=f;if(reset&&w)fit();else draw()}}
+ window.addEventListener('online',()=>tiles.redraw())
+ async function snapshot(){
+ fit()
+ if(tiles.isLoading())await new Promise(resolve=>{
+ const finish=()=>{clearTimeout(timer);tiles.off('load',finish);resolve()}
+ const timer=setTimeout(finish,8000);tiles.once('load',finish)
+ })
+ const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height
+ const c=out.getContext('2d');c.scale(3,3)
+ const images=visible()
+ if(!images.length||images.some(({img})=>!img.complete||!img.naturalWidth)){
+ out.offline=true;draw(c,true)
+ }else{
+ for(const {img,x,y} of images)c.drawImage(img,Math.round(x),Math.round(y),256,256)
+ c.drawImage(canvas,0,0,w,h)
+ }
+ return out
+ }
+ function zoom(f){view.setZoom(view.getZoom()+(f>1?1:-1),{animate:false})}
+ return {fit,zoom,snapshot,update(a,r,f,reset){stops=a.filter(s=>s.pt&&(!f||s.driver===f));routes=r;filter=f;if(reset&&w)fit();else draw()}}
 }

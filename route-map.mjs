@@ -25,7 +25,7 @@ function data(pack){
  }
  return regions.get(pack);
 }
-function library(){
+export function library(){
  if(window.L?.version==='1.9.4')return Promise.resolve(window.L);
  let node=document.querySelector('script[data-route-leaflet]');
  if(!node){node=make('script');node.src=local('./route-leaflet.js');node.dataset.routeLeaflet='true';document.head.append(node)}

@@ -64,3 +64,7 @@ button,.exportActions a,#imageResult a,select{border-radius:12px;border-color:va
 #sfImage small{padding-bottom:6px}
 #sfImage .flex{justify-content:center}
 #ydh .modes .routeMapButton{color:#0042c6}
+#sfBase{position:absolute;inset:0;z-index:0}
+#sfMap{position:relative;pointer-events:none;z-index:1}
+#zoom{z-index:2}
+#sfCredit{position:absolute;bottom:0;right:0;z-index:2;padding:2px 7px;background:#ffffffe8;color:#17456d;font-size:12px}

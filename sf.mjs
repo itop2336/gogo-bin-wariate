@@ -42,7 +42,7 @@ async function boot(){
  try{const old=JSON.parse(localStorage.getItem(key));if(old){state=old;if(!old.version&&old.speed===20)old.speed=40;for(const k of ['speed','work'])$(k).value=opt[k]=old[k]||opt[k]}}catch{msg('sfWarn','前回の状態を復元できませんでした')}
  if(!state.version&&state.stops.length){try{await improve(state.stops)}catch{};save()}
  if(state.token)try{const doc=await getSFFile();if(doc?.token===state.token)original(doc.file)}catch{}
- map=initMap($('sfMap'),geo,opt.base,(s,p)=>{
+ map=await initMap($('sfMap'),geo,opt.base,(s,p)=>{
  if(moving){remember();moving.pt=p;moving.fixed=true;msg('picked','ピン'+moving.i+' の位置を変更');moving=null;render();return}
  if(s)assign(s,brush)
  })
@@ -201,14 +201,18 @@ function deliver(blob,name){
  const open=el('a','開く');open.href=url;open.target='_blank'
  $('saveResult').replaceChildren(a,open);a.click()
 }
-$('mapSave').onclick=()=>{
- map.fit()
- const c=document.createElement('canvas'),m=$('sfMap');c.width=m.width;c.height=m.height+326
+$('mapSave').onclick=async()=>{
+ const save=$('mapSave')
+ save.disabled=true;save.textContent='地図を準備中…'
+ let m
+ try{m=await map.snapshot()}catch{msg('picked','地図を再表示してから保存してください');return}
+ finally{save.disabled=!active.some(s=>s.pt);save.textContent='地図を画像で保存'}
+ const c=document.createElement('canvas');c.width=m.width;c.height=m.height+326
  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,110)
  g.font='bold 46px system-ui';g.fillStyle='#111';g.fillText('SF   '+$('show').value+'   ／   奥戸発　'+$('scope').value,28,72,c.width-60)
  routes.forEach((r,i)=>{g.fillStyle=i?'#17171f':'#ea1034';g.font='bold 37px system-ui';g.fillText((i+1)+'台目'+'     '+r.order.length+'件   '+r.qty+'個   '+kg(r.kg)+'   '+(r.min===null?'位置未設定':'約'+time(r.min)),28,m.height+165+i*50,c.width-56)})
  g.font='bold 28px system-ui';g.fillStyle='#343640';g.fillText('平均'+opt.speed+'km/h　所要時間はあくまで目安です。',28,m.height+266,c.width-56)
- g.font='24px system-ui';g.fillStyle='#444';g.fillText('国土数値情報（国土交通省）・Geolonia（CC BY 4.0）加工　'+$('remaining').textContent,28,c.height-20,c.width-56)
+ g.font='24px system-ui';g.fillStyle='#444';g.fillText((m.offline?'概略図・国土数値情報（国土交通省）':'地理院タイル（国土地理院）')+'・Geolonia（CC BY 4.0）加工　'+$('remaining').textContent,28,c.height-20,c.width-56)
  const name='SF-'+$('show').value+'.png'
  c.toBlob(blob=>{
  if(!blob){msg('picked','画像を作成できませんでした');return}

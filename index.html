@@ -29,11 +29,11 @@
 <div class="flex"><select id="scope" aria-label="配車対象"><option>全伝票</option><option>入荷済のみ</option></select><button class="primary" id="sfAuto">自動割り振り</button><button id="undo" disabled>戻す</button></div>
 <div id="stats"></div><div id="estimate">所要時間はあくまで目安です。</div>
 <div class="flex" id="brush"><button data-d="1">1台目</button><button data-d="2">2台目</button><button data-d="0">解除</button></div>
-<div id="mapBox"><canvas id="sfMap" aria-label="配達先の地図"></canvas><div id="zoom"><button id="plus">＋</button><button id="minus">−</button><button id="fit">全体</button></div></div>
+<div id="mapBox"><div id="sfBase"></div><canvas id="sfMap" aria-label="配達先の地図"></canvas><div id="zoom"><button id="plus">＋</button><button id="minus">−</button><button id="fit">全体</button></div></div>
 <div id="picked" role="status">担当を選んでピンをタップ</div>
 <div class="flex"><select id="show" aria-label="地図の表示"><option>2台分</option><option>1台目</option><option>2台目</option></select><button id="mapSave">地図を画像で保存</button></div>
 <details><summary>奥戸発・概算設定</summary><p>葛飾区奥戸1-29-1 発 ／ 最終配達まで<br>地点間の直線距離 × 1.35。追加1個につき1分、重量1kgにつき約2秒。渋滞・帰庫は含みません。</p><div class="flex"><label>平均 km/h <input type="number" id="speed" min="1" max="100" value="40"></label><label>分 / 件 <input id="work" type="number" min="1" max="60" value="5"></label></div>
-<p>地図は東京23区中心の概略図。住所番号が一致しない場合は町丁目の代表点を使用。位置修正は一覧の「位置」から地図をタップ。</p>
+<p>背景は国土地理院の淡色地図。通信できない場合は概略図を表示。住所番号が一致しない場合は町丁目の代表点を使用。位置修正は一覧の「位置」から地図をタップ。</p>
 <small>国土数値情報（行政区域 2024・鉄道 2022）国土交通省、<a href="https://github.com/geolonia/japanese-addresses" target="_blank" rel="noreferrer">Geolonia 住所データ</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>）を加工</small></details>
 </section>
 <section class="panel"><h2><i>04</i>配達先一覧</h2><div id="outStatus"></div>
