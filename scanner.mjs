@@ -21,7 +21,7 @@ function stop(){
  $('cameraResult').replaceChildren();
  $('startScan').disabled=!manifest.size&&!history.size;
 }
-function decoder(){
+export function decoder(){
  if(!library)library=new Promise((resolve,reject)=>{
   const script=document.createElement('script');
   script.src=new URL('./vendor/zxing-browser.min.js',import.meta.url).href;

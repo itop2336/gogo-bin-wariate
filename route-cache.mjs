@@ -49,3 +49,12 @@ export function getRoute(){
 export function clearRoute(){
  return transaction('readwrite',store=>store.delete(cacheKey));
 }
+export function keepSFFile(token,file){
+ return transaction('readwrite',store=>store.put({token,file},'sf-document'))
+}
+export function getSFFile(){
+ return transaction('readonly',(store,done)=>{
+  const req=store.get('sf-document')
+  req.onsuccess=()=>done(req.result)
+ })
+}

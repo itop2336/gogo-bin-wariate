@@ -135,3 +135,32 @@ export async function showRouteMap(rows,label){
  }
 }
 
+// Fetch packaged area files only. Never include delivery details in a request.
+export async function refineSF(stops){
+ firstIndex??=json('./route-map-index.json').catch(e=>{firstIndex=null;throw e})
+ const {index,packs}=await firstIndex
+ const batches=new Map()
+ for(const stop of stops){
+ if(stop.fixed)continue
+ const city=findMunicipality(stop.addr,index),pack=packs[city?.key]
+ if(!pack)continue
+ if(!batches.has(pack))batches.set(pack,[])
+ batches.get(pack).push(stop)
+ }
+ const todo=[...batches]
+ async function worker(){
+ while(todo.length){
+ const [pack,rows]=todo.pop()
+ try{
+ const lookup=await data(pack)
+ for(const stop of rows){
+ const r=locate(stop.addr,index,lookup)
+ if(!stop.fixed&&r.point&&(r.kind==='exact'||!stop.pt)){
+ stop.pt=r.point;stop.exact=r.kind==='exact'
+ }
+ }
+ }catch{/* Keep the bundled town coordinates offline. */}
+ }
+ }
+ await Promise.all([worker(),worker(),worker()])
+}
