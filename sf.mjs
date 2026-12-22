@@ -1,4 +1,3 @@
-import {enablePaste} from "./paste.mjs"
 import {keepSFFile,getSFFile} from './route-cache.mjs'
 function original(file){
  const a=$('original')
@@ -284,4 +283,3 @@ $('sfImg').onchange=async e=>{
  try{scan((await (await decoder()).decodeFromImageUrl(u)).getText())}catch{msg('scanInfo','コードを読み取れませんでした')}finally{URL.revokeObjectURL(u)}
 }
 try{tab(localStorage.getItem('delivery-tab')==='SF')}catch{tab(false)}
-enablePaste($('sf'),$('sfPick'),files=>load(files[0]),true)
