@@ -139,3 +139,14 @@ article:first-child{margin-top:9px}
 #ydhStats [role=status]{color:#164480;font-weight:650;white-space:pre-line}
 #ydhStats select,#ydhStats input{display:block}
 #ydhStats #stPreview{max-height:28vh;overflow:auto;white-space:pre-line}
+#homeTip{position:relative;max-width:840px;margin:4px auto -7px;padding:0 clamp(12px,4vw,26px)}
+#homeTip summary{display:flex;align-items:center;gap:7px;list-style:none;font-size:.86rem}
+#homeTip summary::-webkit-details-marker{display:none}
+#homeTip summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:-3px 3px 0}
+#homeTip details[open] summary:after{transform:rotate(225deg);margin:4px 3px 0}
+#homeTip.firstVisit{margin:13px auto 3px}
+#homeTip.firstVisit details{padding:4px 14px 11px;background:#ffffffed;border:1px solid var(--blue);border-radius:18px;box-shadow:0 4px 16px #22498112}
+#homeTip.firstVisit summary{padding-right:29px;font-size:clamp(14px,4vw,17px);font-weight:800}
+#homeTip.firstVisit summary:after{display:none}
+#homeTip.firstVisit p{margin:0;font-size:.885rem;color:var(--ink)}
+#homeClose{position:absolute;top:4px;right:calc(clamp(12px,4vw,26px) + 2px);background:transparent;border:0;font-size:23px;color:var(--muted);width:44px;min-height:44px;padding:0}

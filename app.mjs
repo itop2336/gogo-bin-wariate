@@ -187,7 +187,7 @@ $('clearData').onclick=async()=>{
  if(loading)return;
  lockInput(true);
  loadedAt=null;history=manifest=classic=null;setExport(null);refresh();
- $('filename').textContent='配車表PDF・YDH午後便PDF・案件履歴Excel';$('hint').textContent='ここにドラッグ＆ドロップもできます';$('status').textContent='';
+ $('filename').textContent='配車表PDF・午後便PDF・案件履歴Excel';$('hint').textContent='ここにドラッグ＆ドロップもできます';$('status').textContent='';
  try{
   await clearRoute();localRouteText('この端末の保存分も消去しました。');
  }catch{

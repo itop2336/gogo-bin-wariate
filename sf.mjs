@@ -157,7 +157,7 @@ function render(reset=false,persist=true){
  if(persist)save()
  if(url)URL.revokeObjectURL(url)
  $('saveResult').replaceChildren();$('manualCopy').hidden=true
- msg('sfName',state.name||'提貨明細・SF PDF')
+ msg('sfName',state.name||'提貨明細・PDF')
  msg('sfTotal',rows.length?state.stops.length+'件・'+summary(rows)+'・'+kg(sum(rows,'kg')):'Excel・PDFをドロップ')
  msg('progress',yes.length+' / '+rows.length+' 伝票')
  for(const k of ['sfScan','sfPhoto','lookup','filter','scope'])$(k).disabled=!rows.length
