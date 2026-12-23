@@ -2,17 +2,23 @@ import {read,utils} from './vendor/xlsx.mjs';
 import {area} from './parser.mjs';
 import {driverLabel} from './driver.mjs';
 
-export function readHistory(bytes,{allDrivers=false}={}){
+export function readHistory(bytes,{allDrivers=false,stats=false}={}){
  const book=read(bytes,{type:'array'});
  const entries=[], seen=new Set();
  let matched=false;
  for(const sheet of book.SheetNames){
-  const table=utils.sheet_to_json(book.Sheets[sheet],{header:1,raw:false,defval:''});
+  const table=utils.sheet_to_json(book.Sheets[sheet],{header:1,raw:false,defval:'',...(stats?{dateNF:'yyyy-mm-dd'}:{})});
   const header=table.findIndex(row=>['作業者ユーザーコード','訪問順','訪問先名称','住所'].every(name=>row.includes(name)));
   if(header<0)continue;
   matched=true;
   const names=table[header].map(v=>String(v).normalize('NFKC').trim());
-  for(const row of table.slice(header+1)){
+  for(const [offset,row] of table.slice(header+1).entries()){
+   const dayColumn=names.indexOf('対象日')
+   if(stats&&dayColumn>=0){
+    const sheetData=book.Sheets[sheet],start=utils.decode_range(sheetData['!ref']).s
+    const raw=sheetData[utils.encode_cell({r:start.r+header+1+offset,c:start.c+dayColumn})]?.v
+    if(typeof raw==='number'&&raw>=36526&&raw<73051)row[dayColumn]=String(Math.floor(raw)+(book.Workbook?.WBProps?.date1904?1462:0))
+   }
    const field=name=>String(row[names.indexOf(name)]??'').trim();
    const rawWorker=field('作業者ユーザーコード').normalize('NFKC');
    const worker=rawWorker.match(/^dy\s*(\d+)$/i);
