@@ -1,6 +1,6 @@
 import {regions,summarize,averages,dayOf,total,today} from './totals.mjs'
 import {getRoute} from './route-cache.mjs'
-const root=document.querySelector('#stats'), $=id=>root.querySelector('#st'+id)
+const root=document.querySelector('#ydhStats'), $=id=>root.querySelector('#st'+id)
 const endpoint='https://dy-shiwake-desk.itopp.chatgpt.site/ydh-stats'
 const slot='ydh-team-v1',valid=/^[a-f0-9]{64}$/
 let key='',time=false,revision=0,records={},busy=false,ready=false,pending
